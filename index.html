@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seen — Supervisor · Live Operations</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal: #0F4C53;
+  --teal-deep: #082F34;
+  --teal-light: rgba(15, 76, 83, 0.08);
+  --amber: #FBBF24;
+  --amber-deep: #BA7517;
+  --amber-text: #854F0B;
+  --amber-bg: #FEF3C7;
+  --amber-soft: #FEF8E7;
+  --bg-warm: #FAFAF7;
+  --bg-warmer: #F5F3EC;
+  --text-primary: #0A0908;
+  --text-secondary: #5F5C53;
+  --text-tertiary: #7A7768;
+  --border-soft: #E8E6DD;
+  --border-softer: #F1EFE8;
+  --green: #16A34A;
+  --green-bg: #DCFCE7;
+  --green-text: #15803D;
+  --red: #DC2626;
+  --red-bg: #FEF3F2;
+  --red-text: #991B1B;
+  --red-solid-bg: #FCE7E7;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  width: 1200px;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background: var(--bg-warm);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.app { display: grid; grid-template-columns: 208px 1fr; min-height: 760px; }
+
+/* ============ LEFT NAV ============ */
+.nav {
+  background: #FFFFFF;
+  border-right: 1px solid var(--border-soft);
+  display: flex; flex-direction: column;
+  padding: 20px 14px;
+}
+.nav-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; padding: 0 4px; }
+.nav-brand-name { font-size: 15px; font-weight: 800; letter-spacing: 1.5px; }
+.nav-brand-role { font-size: 8.5px; color: var(--text-tertiary); letter-spacing: 0.6px; text-transform: uppercase; margin-top: 1px; font-weight: 700; }
+
+.nav-section-label {
+  font-size: 8.5px; color: var(--text-tertiary);
+  letter-spacing: 0.6px; text-transform: uppercase;
+  font-weight: 700; margin-bottom: 8px; padding: 0 8px;
+}
+.nav-list { display: flex; flex-direction: column; gap: 2px; margin-bottom: 20px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 9px 7px 12px;
+  border-radius: 8px;
+  font-size: 11.5px; font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  position: relative;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+.nav-item:hover { background: var(--bg-warmer); color: var(--text-primary); }
+.nav-item.active {
+  background: rgba(15, 76, 83, 0.08);
+  color: var(--teal);
+  font-weight: 700;
+}
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 3px; top: 8px; bottom: 8px;
+  width: 2.5px;
+  background: var(--teal);
+  border-radius: 2px;
+}
+.nav-item .nav-badge {
+  margin-left: auto;
+  background: var(--red);
+  color: #FFFFFF;
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 1.5px 6px;
+  border-radius: 999px;
+  min-width: 16px;
+  text-align: center;
+}
+
+.trains-list { display: flex; flex-direction: column; gap: 2px; margin-bottom: 20px; }
+.train-row {
+  display: flex; align-items: center; gap: 9px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.train-row.active { background: var(--bg-warmer); }
+.train-row-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.train-row-dot.crit { background: var(--red); }
+.train-row-dot.warn { background: var(--amber-deep); }
+.train-row-dot.ok { background: var(--text-tertiary); }
+.train-row-info { flex: 1; min-width: 0; }
+.train-row-num { font-size: 11px; font-weight: 700; }
+.train-row-route { font-size: 9px; color: var(--text-tertiary); margin-top: 1px; }
+.train-row-count { font-size: 9.5px; font-weight: 800; color: var(--text-secondary); }
+
+.nav-user {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-soft);
+  display: flex; align-items: center; gap: 10px;
+}
+.nav-user-avatar {
+  width: 30px; height: 30px;
+  background: var(--teal); color: #FFFFFF;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 10.5px;
+  position: relative;
+}
+.nav-user-avatar::after {
+  content: ''; position: absolute; bottom: -1px; right: -1px;
+  width: 9px; height: 9px;
+  background: var(--green);
+  border: 2px solid #FFFFFF;
+  border-radius: 50%;
+}
+.nav-user-name { font-size: 11px; font-weight: 800; }
+.nav-user-role { font-size: 9px; color: var(--text-tertiary); margin-top: 1px; }
+
+/* ============ MAIN ============ */
+.main { padding: 0; }
+
+.main-header {
+  padding: 22px 28px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-warm);
+}
+
+.greeting-eyebrow {
+  font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+.greeting-title {
+  font-size: 20px; font-weight: 800;
+  letter-spacing: -0.4px;
+  line-height: 1.15;
+}
+.greeting-sub {
+  font-size: 11px; color: var(--text-secondary);
+  margin-top: 6px;
+}
+
+.header-actions { display: flex; align-items: center; gap: 10px; }
+.search-box {
+  display: flex; align-items: center; gap: 8px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-soft);
+  border-radius: 9px;
+  padding: 7px 11px;
+  width: 220px;
+}
+.search-box-input { font-size: 11px; color: var(--text-tertiary); }
+.new-btn {
+  background: var(--text-primary);
+  color: #FFFFFF;
+  border: 0;
+  padding: 8px 13px;
+  border-radius: 9px;
+  font-size: 11.5px; font-weight: 700;
+  display: flex; align-items: center; gap: 6px;
+  cursor: pointer;
+}
+
+/* ============ SECTION HEADERS ============ */
+.section-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.section-h { display: flex; align-items: center; gap: 9px; }
+.section-h-pulse {
+  width: 6px; height: 6px;
+  background: var(--red);
+  border-radius: 50%;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.85); }
+}
+.section-title { font-size: 13.5px; font-weight: 800; letter-spacing: -0.2px; }
+.section-sub { font-size: 10.5px; color: var(--text-secondary); }
+.section-action { font-size: 10.5px; color: var(--text-secondary); font-weight: 600; cursor: pointer; }
+
+/* Live refresh indicator */
+.live-indicator {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 9px; font-weight: 700;
+  color: var(--green-text);
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  margin-left: 8px;
+}
+.live-dot {
+  width: 6px; height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+  animation: live-pulse 2s ease-in-out infinite;
+  box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.5);
+}
+@keyframes live-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.5); opacity: 1; }
+  50% { box-shadow: 0 0 0 4px rgba(22, 163, 74, 0); opacity: 0.8; }
+}
+
+/* Just-updated row marker */
+.q-just-updated {
+  font-size: 8.5px;
+  color: var(--green-text);
+  font-weight: 700;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.q-just-updated::before {
+  content: '';
+  width: 5px; height: 5px;
+  background: var(--green);
+  border-radius: 50%;
+  animation: live-pulse 2s ease-in-out infinite;
+}
+
+/* ============ TOP GRID: RECURRENCE + COACH HEATMAP ============ */
+.top-grid {
+  padding: 0 28px 28px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.rec-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.rec-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 1px 2px rgba(10, 9, 8, 0.03);
+}
+.rec-card.crit {
+  border-left: 4px solid var(--red);
+  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.08), 0 1px 2px rgba(10, 9, 8, 0.04);
+}
+.rec-card.high {
+  border-left: 4px solid var(--amber-deep);
+  box-shadow: 0 2px 6px rgba(186, 117, 23, 0.06), 0 1px 2px rgba(10, 9, 8, 0.04);
+}
+
+.rec-top {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.rec-tag-row { display: flex; align-items: center; gap: 5px; margin-bottom: 3px; flex-wrap: wrap; }
+.rec-tag {
+  font-size: 8px;
+  font-weight: 800;
+  padding: 2px 5px;
+  border-radius: 3px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+.rec-tag.crit { background: var(--red-solid-bg); color: var(--red-text); }
+.rec-tag.high { background: var(--amber-bg); color: var(--amber-text); }
+.rec-location { font-size: 9.5px; color: var(--text-tertiary); font-weight: 600; }
+.rec-title { font-size: 12px; font-weight: 800; line-height: 1.3; }
+.rec-count-box {
+  padding: 3px 8px;
+  border-radius: 5px;
+  font-size: 13px; font-weight: 800;
+  line-height: 1;
+}
+.rec-count-box.crit { background: var(--red-bg); color: var(--red-text); }
+.rec-count-box.high { background: var(--amber-soft); color: var(--amber-text); }
+
+.rec-dots { display: flex; gap: 3px; margin-bottom: 14px; }
+.rec-dot { height: 4px; flex: 1; border-radius: 999px; background: var(--border-softer); }
+.rec-dot.filled-crit { background: var(--red); }
+.rec-dot.filled-high { background: var(--amber-deep); }
+
+.rec-foot {
+  padding-top: 12px;
+  border-top: 1px solid var(--border-softer);
+  display: flex; align-items: center; gap: 10px;
+}
+.rec-suggest { font-size: 9.5px; color: var(--text-secondary); line-height: 1.4; flex: 1; }
+.rec-suggest strong { color: var(--text-primary); font-weight: 700; }
+.rec-action-btn {
+  background: var(--teal); color: #FFFFFF;
+  border: 0; padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 9.5px; font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.14s ease, background 0.18s ease, box-shadow 0.22s ease;
+}
+.rec-action-btn:hover {
+  background: var(--teal-deep);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(15, 76, 83, 0.24);
+}
+.rec-action-btn:active { transform: scale(0.96); }
+
+/* Coach heatmap */
+.heatmap-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+.heatmap-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.heatmap-title { font-size: 12px; font-weight: 800; letter-spacing: -0.1px; }
+.heatmap-sub { font-size: 9.5px; color: var(--text-tertiary); font-weight: 600; margin-top: 1px; }
+.heatmap-train-pill {
+  background: var(--bg-warmer);
+  font-size: 9px; font-weight: 700;
+  color: var(--text-secondary);
+  padding: 3px 7px;
+  border-radius: 999px;
+  letter-spacing: 0.2px;
+}
+
+.heatmap-stage { position: relative; padding: 8px 0 12px; }
+.heatmap-rail {
+  position: absolute;
+  left: 0; right: 0; top: 50%;
+  height: 16px;
+  transform: translateY(-50%);
+  background: repeating-linear-gradient(90deg, transparent 0 7px, var(--border-soft) 7px 8px);
+  z-index: 0;
+}
+.heatmap-coaches { position: relative; z-index: 2; display: flex; align-items: center; gap: 3px; }
+.hm-coach { 
+  flex: 1; height: 56px;
+  border-radius: 5px;
+  background: #FFFFFF;
+  border: 1.5px solid var(--border-soft);
+  position: relative;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 1px;
+}
+/* Engine — a navigation anchor, not a complaint cell. 
+   Muted neutral so it recedes rather than competing with the alert coach. */
+.hm-coach.eng { 
+  background: var(--bg-warmer); 
+  color: var(--text-tertiary); 
+  border-color: var(--border-soft);
+}
+.hm-coach.eng .hm-coach-label { color: var(--text-tertiary); }
+.hm-coach.eng .hm-coach-count { color: var(--text-tertiary); opacity: 0.5; }
+.hm-coach.lvl-0 { background: #FFFFFF; }
+.hm-coach.lvl-1 { background: #FFFBED; border-color: #FAEBC8; }
+.hm-coach.lvl-2 { background: var(--amber-soft); border-color: var(--amber); }
+.hm-coach.lvl-3 { background: #FED7AA; border-color: var(--amber-deep); }
+.hm-coach.lvl-4 { background: var(--red-solid-bg); border-color: var(--red); }
+.hm-coach-label { font-size: 9.5px; font-weight: 800; letter-spacing: 0.1px; }
+.hm-coach-count { font-size: 8px; font-weight: 700; opacity: 0.6; }
+.hm-coach.lvl-4 .hm-coach-count, .hm-coach.lvl-3 .hm-coach-count { opacity: 0.8; color: inherit; }
+.hm-coach-flag {
+  position: absolute; top: -5px; right: -5px;
+  width: 12px; height: 12px;
+  background: var(--red); color: #FFFFFF;
+  border: 2px solid #FFFFFF;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 7px; font-weight: 800;
+}
+
+.heatmap-legend {
+  display: flex; align-items: center; gap: 12px;
+  margin-top: 14px; padding-top: 12px;
+  border-top: 1px solid var(--border-softer);
+}
+.legend-label { font-size: 8.5px; color: var(--text-tertiary); font-weight: 700; letter-spacing: 0.3px; text-transform: uppercase; }
+.legend-scale { display: flex; align-items: center; gap: 6px; flex: 1; }
+.legend-item { display: flex; align-items: center; gap: 4px; }
+.legend-swatch { width: 10px; height: 10px; border-radius: 3px; border: 1px solid var(--border-soft); }
+.legend-swatch.s0 { background: #FFFFFF; }
+.legend-swatch.s1 { background: #FFFBED; border-color: #FAEBC8; }
+.legend-swatch.s2 { background: var(--amber-soft); border-color: var(--amber); }
+.legend-swatch.s3 { background: #FED7AA; border-color: var(--amber-deep); }
+.legend-swatch.s4 { background: var(--red-solid-bg); border-color: var(--red); }
+.legend-text { font-size: 8.5px; color: var(--text-secondary); font-weight: 600; }
+
+/* ============ QUEUE TABLE ============ */
+.queue-section { padding: 0 28px 28px; }
+.q-filters { display: flex; gap: 4px; }
+.q-filter {
+  background: #FFFFFF;
+  border: 1px solid var(--border-soft);
+  color: var(--text-secondary);
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 10px; font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+.q-filter:hover { background: var(--bg-warmer); color: var(--text-primary); border-color: var(--text-tertiary); }
+.q-filter.active { background: var(--text-primary); color: #FFFFFF; border-color: var(--text-primary); }
+.q-filter.active:hover { background: #1F1D1B; border-color: #1F1D1B; }
+
+.q-table {
+  background: #FFFFFF;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.q-head-row, .q-body-row {
+  display: grid;
+  grid-template-columns: 70px 2.2fr 1.2fr 1.2fr 90px 100px;
+  padding: 14px 18px;
+  align-items: center;
+}
+.q-head-row {
+  background: var(--bg-warm);
+  border-bottom: 1px solid var(--border-soft);
+  font-size: 8.5px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.q-body-row {
+  border-bottom: 1px solid var(--border-softer);
+  font-size: 11px;
+}
+.q-body-row:last-child { border-bottom: 0; }
+
+.q-status { display: flex; align-items: center; gap: 5px; }
+.q-status-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.q-status-dot.crit { background: var(--red); animation: pulse 1.5s ease-in-out infinite; }
+.q-status-dot.warn { background: var(--amber-deep); }
+.q-status-dot.ok { background: var(--green); }
+.q-status-time { font-size: 9px; font-weight: 800; letter-spacing: 0.2px; }
+.q-status-time.crit { color: var(--red-text); }
+.q-status-time.warn { color: var(--amber-text); }
+.q-status-time.ok { color: var(--green-text); }
+
+.q-complaint-title { font-size: 11px; font-weight: 700; line-height: 1.3; }
+.q-complaint-meta {
+  font-size: 9px;
+  color: var(--text-secondary);
+  margin-top: 1px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.q-tag-row { margin-top: 4px; display: flex; gap: 4px; flex-wrap: wrap; }
+.q-mini-tag {
+  font-size: 8px; font-weight: 700;
+  padding: 1.5px 5px;
+  border-radius: 3px;
+  letter-spacing: 0.1px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.q-mini-tag.mistag { background: var(--amber-bg); color: var(--amber-text); }
+.q-mini-tag.dup { background: var(--teal-light); color: var(--teal); }
+.q-mini-tag.escalate { background: rgba(15, 76, 83, 0.15); color: var(--teal); }
+
+.q-loc-name { font-size: 10.5px; color: var(--text-primary); font-weight: 700; }
+.q-loc-sub { font-size: 9px; color: var(--text-secondary); margin-top: 1px; }
+
+.q-assigned { display: flex; align-items: center; gap: 7px; }
+.q-assigned-avatar {
+  width: 22px; height: 22px;
+  background: var(--teal); color: #FFFFFF;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 8px; font-weight: 800;
+  flex-shrink: 0;
+}
+.q-assigned-name { font-size: 10px; font-weight: 700; }
+.q-assigned-role { font-size: 8.5px; color: var(--text-tertiary); margin-top: 1px; }
+.q-assigned-pending { font-size: 9px; color: var(--text-tertiary); font-style: italic; }
+
+.q-sla-pill {
+  font-size: 9px; font-weight: 700;
+  padding: 3px 6px;
+  border-radius: 4px;
+}
+.q-sla-pill.danger { background: var(--red-bg); color: var(--red-text); }
+.q-sla-pill.warn { background: var(--amber-soft); color: var(--amber-text); }
+.q-sla-pill.ok { background: var(--green-bg); color: var(--green-text); }
+
+.q-btn {
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 10px; font-weight: 700;
+  cursor: pointer;
+  border: 0;
+  font-family: inherit;
+  transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.22s ease;
+}
+.q-btn:active { transform: scale(0.96); }
+.q-btn.primary { background: var(--text-primary); color: #FFFFFF; }
+.q-btn.primary:hover { background: #1F1D1B; box-shadow: 0 4px 10px rgba(10, 9, 8, 0.20); transform: translateY(-1px); }
+.q-btn.secondary { background: transparent; border: 1px solid var(--border-soft); color: var(--text-primary); }
+.q-btn.secondary:hover { background: var(--bg-warmer); border-color: var(--text-tertiary); transform: translateY(-1px); }
+.q-btn.escalate { background: var(--teal); color: #FFFFFF; }
+.q-btn.escalate:hover { background: var(--teal-deep); box-shadow: 0 4px 10px rgba(15, 76, 83, 0.24); transform: translateY(-1px); }
+
+/* ============ BOTTOM GRID ============ */
+.bottom-grid {
+  padding: 0 28px 26px;
+  display: grid;
+  grid-template-columns: 290px 1fr;
+  gap: 14px;
+}
+
+.donut-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 16px;
+}
+.donut-head { margin-bottom: 16px; }
+.donut-title { font-size: 12px; font-weight: 800; letter-spacing: -0.1px; }
+.donut-sub { font-size: 9.5px; color: var(--text-tertiary); margin-top: 2px; font-weight: 600; }
+
+.donut-body { display: flex; align-items: center; gap: 14px; }
+.donut-wrap { position: relative; width: 100px; height: 100px; flex-shrink: 0; }
+.donut-center {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.donut-center-num {
+  font-size: 22px; font-weight: 800;
+  line-height: 1; letter-spacing: -0.5px;
+}
+.donut-center-label {
+  font-size: 8px; color: var(--text-tertiary);
+  letter-spacing: 0.3px; text-transform: uppercase;
+  font-weight: 700; margin-top: 2px;
+}
+
+.donut-legend { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.dl-row { display: flex; align-items: center; gap: 7px; font-size: 10px; }
+.dl-swatch { width: 8px; height: 8px; border-radius: 2px; }
+.dl-label { flex: 1; font-weight: 600; color: var(--text-secondary); }
+.dl-val { font-weight: 800; color: var(--text-primary); }
+
+.kpi-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.kpi-tile {
+  background: #FFFFFF;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 16px;
+}
+.kpi-tile-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.kpi-tile-label {
+  font-size: 9px; color: var(--text-tertiary);
+  letter-spacing: 0.4px; text-transform: uppercase;
+  font-weight: 700;
+}
+.kpi-tile-icon {
+  width: 22px; height: 22px;
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+}
+.kpi-tile-icon.teal { background: var(--teal-light); color: var(--teal); }
+.kpi-tile-icon.amber { background: var(--amber-bg); color: var(--amber-deep); }
+.kpi-tile-icon.green { background: var(--green-bg); color: var(--green); }
+
+.kpi-tile-val {
+  font-size: 22px; font-weight: 800;
+  letter-spacing: -0.5px; line-height: 1;
+  display: flex; align-items: baseline; gap: 5px;
+}
+.kpi-tile-val .unit { font-size: 12px; color: var(--text-secondary); font-weight: 700; }
+.kpi-tile-delta { font-size: 10px; font-weight: 700; margin-top: 5px; }
+.kpi-tile-delta.good { color: var(--green-text); }
+.kpi-tile-delta.warn { color: var(--amber-text); }
+.kpi-tile-delta.neutral { color: var(--text-secondary); }
+
+.kpi-tile-bar {
+  height: 4px;
+  background: var(--border-softer);
+  border-radius: 999px;
+  margin-top: 9px;
+  overflow: hidden;
+}
+.kpi-tile-fill { height: 100%; border-radius: 999px; }
+.kpi-tile-fill.teal { background: var(--teal); }
+.kpi-tile-fill.amber { background: var(--amber-deep); }
+.kpi-tile-fill.green { background: var(--green); }
+.kpi-tile-foot { font-size: 8.5px; color: var(--text-tertiary); margin-top: 4px; font-weight: 600; }
+
+
+/* ============ DEVICE FRAME ============ */
+.frame-outer {
+  width: 1200px;
+  background: #0A0908;
+  border-radius: 16px;
+  padding: 30px;
+  box-shadow: 0 16px 50px rgba(10, 9, 8, 0.20), 0 4px 16px rgba(10, 9, 8, 0.08);
+  box-sizing: border-box;
+}
+.frame-stage {
+  width: 1140px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--bg-warm);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.04);
+}
+
+</style>
+</head>
+<body>
+
+<div class="frame-outer">
+  <div class="frame-stage">
+
+
+<div class="app">
+
+  <aside class="nav">
+    <div class="nav-brand">
+      <div>
+        <div class="nav-brand-name">SEEN</div>
+        <div class="nav-brand-role">Supervisor</div>
+      </div>
+    </div>
+
+    <div class="nav-section-label">Workspace</div>
+    <div class="nav-list">
+      <div class="nav-item active">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="3" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8" fill="currentColor"/>
+          <rect x="13" y="3" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+          <rect x="3" y="13" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+          <rect x="13" y="13" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+        </svg>
+        <span>Dashboard</span>
+      </div>
+      <div class="nav-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+          <rect x="4" y="3" width="16" height="18" rx="2" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M8 8H16M8 12H14M8 16H11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span>All complaints</span>
+        <span class="nav-badge">23</span>
+      </div>
+      <div class="nav-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+          <path d="M3 12C3 7 7 3 12 3C15 3 17.5 4.5 19 6.5M21 12C21 17 17 21 12 21C9 21 6.5 19.5 5 17.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M19 3V7H15M5 21V17H9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Recurrence</span>
+      </div>
+      <div class="nav-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+          <circle cx="9" cy="8" r="3" stroke="currentColor" stroke-width="1.8"/>
+          <circle cx="17" cy="10" r="2.5" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M3 20C3 16.5 5.5 14 9 14C12.5 14 15 16.5 15 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M16 20C16 17.5 18 16 20 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span>My team</span>
+      </div>
+      <div class="nav-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+          <path d="M3 7C3 5.9 3.9 5 5 5H10L12 7H19C20.1 7 21 7.9 21 9V18C21 19.1 20.1 20 19 20H5C3.9 20 3 19.1 3 18V7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg>
+        <span>Reports</span>
+      </div>
+    </div>
+
+    <div class="nav-section-label">Today's trains</div>
+    <div class="trains-list">
+      <div class="train-row active">
+        <div class="train-row-dot crit"></div>
+        <div class="train-row-info">
+          <div class="train-row-num">12723</div>
+          <div class="train-row-route">VJW → HYD</div>
+        </div>
+        <div class="train-row-count">11</div>
+      </div>
+      <div class="train-row">
+        <div class="train-row-dot warn"></div>
+        <div class="train-row-info">
+          <div class="train-row-num">17015</div>
+          <div class="train-row-route">RXL → HYB</div>
+        </div>
+        <div class="train-row-count">8</div>
+      </div>
+      <div class="train-row">
+        <div class="train-row-dot ok"></div>
+        <div class="train-row-info">
+          <div class="train-row-num">17006</div>
+          <div class="train-row-route">BJU → SC</div>
+        </div>
+        <div class="train-row-count">4</div>
+      </div>
+    </div>
+
+    <div class="nav-user">
+      <div class="nav-user-avatar">RK</div>
+      <div>
+        <div class="nav-user-name">Ramesh K.</div>
+        <div class="nav-user-role">OBHS · IOH Depot</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <div class="main-header">
+      <div>
+        <div class="greeting-eyebrow">Wednesday · 13 May · 2:47 PM</div>
+        <div class="greeting-title">Good afternoon, Ramesh.</div>
+        <div class="greeting-sub">4 coaches flagged this week · 7 active complaints</div>
+      </div>
+      <div class="header-actions">
+        <div class="search-box">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+            <path d="M21 21L17 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span class="search-box-input">Search…</span>
+        </div>
+        <button class="new-btn">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          New entry
+        </button>
+      </div>
+    </div>
+
+    <!-- TOP GRID: RECURRENCE + COACH HEATMAP -->
+    <div class="top-grid">
+
+      <div>
+        <div class="section-row">
+          <div class="section-h">
+            <div class="section-h-pulse"></div>
+            <div class="section-title">Recurrence alerts</div>
+            <div class="section-sub">· 4 this month</div>
+          </div>
+          <div class="section-action">View all →</div>
+        </div>
+
+        <div class="rec-grid">
+          <div class="rec-card crit">
+            <div class="rec-top">
+              <div>
+                <div class="rec-tag-row">
+                  <span class="rec-tag crit">Critical</span>
+                  <span class="rec-location">12723 · S4/31</span>
+                </div>
+                <div class="rec-title">7 toilet complaints in 14 days</div>
+              </div>
+              <div class="rec-count-box crit">7×</div>
+            </div>
+            <div class="rec-dots">
+              <div class="rec-dot filled-crit"></div>
+              <div class="rec-dot filled-crit"></div>
+              <div class="rec-dot filled-crit"></div>
+              <div class="rec-dot filled-crit"></div>
+              <div class="rec-dot filled-crit"></div>
+              <div class="rec-dot filled-crit"></div>
+              <div class="rec-dot filled-crit"></div>
+            </div>
+            <div class="rec-foot">
+              <div class="rec-suggest">Suggested: <strong>Deep clean + audit</strong></div>
+              <button class="rec-action-btn">Take action</button>
+            </div>
+          </div>
+
+          <div class="rec-card high">
+            <div class="rec-top">
+              <div>
+                <div class="rec-tag-row">
+                  <span class="rec-tag high">High</span>
+                  <span class="rec-location">17015 · B2/18</span>
+                </div>
+                <div class="rec-title">4 bedding complaints in 9 days</div>
+              </div>
+              <div class="rec-count-box high">4×</div>
+            </div>
+            <div class="rec-dots">
+              <div class="rec-dot filled-high"></div>
+              <div class="rec-dot filled-high"></div>
+              <div class="rec-dot filled-high"></div>
+              <div class="rec-dot filled-high"></div>
+              <div class="rec-dot"></div>
+              <div class="rec-dot"></div>
+              <div class="rec-dot"></div>
+            </div>
+            <div class="rec-foot">
+              <div class="rec-suggest">Suggested: <strong>Contractor review</strong></div>
+              <button class="rec-action-btn">Take action</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="heatmap-card">
+        <div class="heatmap-head">
+          <div>
+            <div class="heatmap-title">Coach hotspots · last 14 days</div>
+            <div class="heatmap-sub">Complaint density by coach</div>
+          </div>
+          <div class="heatmap-train-pill">12723 · 11 coaches</div>
+        </div>
+
+        <div class="heatmap-stage">
+          <div class="heatmap-rail"></div>
+          <div class="heatmap-coaches">
+            <div class="hm-coach eng"><div class="hm-coach-label">ENG</div></div>
+            <div class="hm-coach lvl-0"><div class="hm-coach-label">A1</div><div class="hm-coach-count">0</div></div>
+            <div class="hm-coach lvl-1"><div class="hm-coach-label">S1</div><div class="hm-coach-count">1</div></div>
+            <div class="hm-coach lvl-3"><div class="hm-coach-label">S2</div><div class="hm-coach-count">3</div></div>
+            <div class="hm-coach lvl-2"><div class="hm-coach-label">S3</div><div class="hm-coach-count">2</div></div>
+            <div class="hm-coach lvl-4"><div class="hm-coach-label">S4</div><div class="hm-coach-count">7</div><div class="hm-coach-flag">!</div></div>
+            <div class="hm-coach lvl-1"><div class="hm-coach-label">S5</div><div class="hm-coach-count">1</div></div>
+            <div class="hm-coach lvl-2"><div class="hm-coach-label">S6</div><div class="hm-coach-count">2</div></div>
+            <div class="hm-coach lvl-0"><div class="hm-coach-label">S7</div><div class="hm-coach-count">0</div></div>
+            <div class="hm-coach lvl-1"><div class="hm-coach-label">PT</div><div class="hm-coach-count">1</div></div>
+            <div class="hm-coach lvl-0"><div class="hm-coach-label">SLR</div><div class="hm-coach-count">0</div></div>
+          </div>
+        </div>
+
+        <div class="heatmap-legend">
+          <span class="legend-label">Reports</span>
+          <div class="legend-scale">
+            <div class="legend-item"><div class="legend-swatch s0"></div><span class="legend-text">0</span></div>
+            <div class="legend-item"><div class="legend-swatch s1"></div><span class="legend-text">1</span></div>
+            <div class="legend-item"><div class="legend-swatch s2"></div><span class="legend-text">2</span></div>
+            <div class="legend-item"><div class="legend-swatch s3"></div><span class="legend-text">3-4</span></div>
+            <div class="legend-item"><div class="legend-swatch s4"></div><span class="legend-text">5+ · critical</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- QUEUE -->
+    <div class="queue-section">
+      <div class="section-row">
+        <div class="section-h">
+          <div class="section-title">Active queue</div>
+          <div class="section-sub">· 7 in progress · 2 flagged</div>
+          <div class="live-indicator">
+            <div class="live-dot"></div>
+            <span>Auto-refresh 30s</span>
+          </div>
+        </div>
+        <div class="q-filters">
+          <button class="q-filter active">All</button>
+          <button class="q-filter">Urgent</button>
+          <button class="q-filter">Pending</button>
+          <button class="q-filter">In progress</button>
+        </div>
+      </div>
+
+      <div class="q-table">
+        <div class="q-head-row">
+          <div>Status</div>
+          <div>Complaint</div>
+          <div>Location</div>
+          <div>Assigned</div>
+          <div>SLA</div>
+          <div></div>
+        </div>
+
+        <div class="q-body-row">
+          <div class="q-status">
+            <div class="q-status-dot crit"></div>
+            <span class="q-status-time crit">22m</span>
+          </div>
+          <div>
+            <div class="q-complaint-title">Toilet 2 — Unclean</div>
+            <div class="q-complaint-meta">SN-K8M2P4 · via QR scan</div>
+          </div>
+          <div>
+            <div class="q-loc-name">Coach S4</div>
+            <div class="q-loc-sub">12723 · Berth 31</div>
+          </div>
+          <div class="q-assigned">
+            <div class="q-assigned-avatar">VK</div>
+            <div>
+              <div class="q-assigned-name">Virendra K.</div>
+              <div class="q-assigned-role">Frontline</div>
+            </div>
+          </div>
+          <div><span class="q-sla-pill danger">Breach 8m</span></div>
+          <div style="text-align: right;"><button class="q-btn primary">Dispatch</button></div>
+        </div>
+
+        <div class="q-body-row">
+          <div class="q-status">
+            <div class="q-status-dot warn"></div>
+            <span class="q-status-time warn">11m</span>
+          </div>
+          <div>
+            <div class="q-complaint-title">Garbage uncollected · vestibule</div>
+            <div class="q-complaint-meta">SN-K2L4R8 · via 139 helpline</div>
+            <div class="q-tag-row">
+              <span class="q-mini-tag mistag">AI-tagged · may be security</span>
+            </div>
+          </div>
+          <div>
+            <div class="q-loc-name">Coach S6</div>
+            <div class="q-loc-sub">12723 · Vestibule A</div>
+          </div>
+          <div><div class="q-assigned-pending">Pending dispatch</div></div>
+          <div><span class="q-sla-pill warn">On track</span></div>
+          <div style="text-align: right;"><button class="q-btn secondary">Review</button></div>
+        </div>
+
+        <div class="q-body-row">
+          <div class="q-status">
+            <div class="q-status-dot warn"></div>
+            <span class="q-status-time warn">14m</span>
+          </div>
+          <div>
+            <div class="q-complaint-title">Bedding stained</div>
+            <div class="q-complaint-meta">SN-J3N7Q2 · via app</div>
+            <div class="q-tag-row">
+              <span class="q-mini-tag dup">Possible dup · Clean My Coach</span>
+            </div>
+          </div>
+          <div>
+            <div class="q-loc-name">Coach B2</div>
+            <div class="q-loc-sub">17015 · Berth 18</div>
+          </div>
+          <div class="q-assigned">
+            <div class="q-assigned-avatar" style="background: var(--text-secondary);">SP</div>
+            <div>
+              <div class="q-assigned-name">Suresh P.</div>
+              <div class="q-assigned-role">Bedding</div>
+            </div>
+          </div>
+          <div><span class="q-sla-pill warn">On track</span></div>
+          <div style="text-align: right;"><button class="q-btn secondary">Merge</button></div>
+        </div>
+
+        <div class="q-body-row">
+          <div class="q-status">
+            <div class="q-status-dot ok"></div>
+            <span class="q-status-time ok">4m</span>
+          </div>
+          <div>
+            <div class="q-complaint-title">Flush not working</div>
+            <div class="q-complaint-meta">SN-K9R5N3 · via SMS</div>
+            <div class="q-tag-row">
+              <span class="q-mini-tag escalate">Escalate to engineering</span>
+            </div>
+            <div class="q-just-updated">Just in · 12s ago</div>
+          </div>
+          <div>
+            <div class="q-loc-name">Coach S4</div>
+            <div class="q-loc-sub">12723 · Toilet 2</div>
+          </div>
+          <div><div class="q-assigned-pending">Unassigned</div></div>
+          <div><span class="q-sla-pill ok">Just in</span></div>
+          <div style="text-align: right;"><button class="q-btn escalate">Escalate</button></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- BOTTOM -->
+    <div class="bottom-grid">
+
+      <div class="donut-card">
+        <div class="donut-head">
+          <div class="donut-title">Today's mix</div>
+          <div class="donut-sub">38 resolved · 8h in</div>
+        </div>
+        <div class="donut-body">
+          <div class="donut-wrap">
+            <svg width="100" height="100" viewBox="0 0 110 110">
+              <circle cx="55" cy="55" r="40" fill="none" stroke="#0F4C53" stroke-width="18" stroke-dasharray="105.5 251.3" stroke-dashoffset="0" transform="rotate(-90 55 55)"/>
+              <circle cx="55" cy="55" r="40" fill="none" stroke="#FBBF24" stroke-width="18" stroke-dasharray="72.9 251.3" stroke-dashoffset="-105.5" transform="rotate(-90 55 55)"/>
+              <circle cx="55" cy="55" r="40" fill="none" stroke="#16A34A" stroke-width="18" stroke-dasharray="46.4 251.3" stroke-dashoffset="-178.4" transform="rotate(-90 55 55)"/>
+              <circle cx="55" cy="55" r="40" fill="none" stroke="#A8A598" stroke-width="18" stroke-dasharray="26.5 251.3" stroke-dashoffset="-224.8" transform="rotate(-90 55 55)"/>
+            </svg>
+            <div class="donut-center">
+              <div class="donut-center-num">38</div>
+              <div class="donut-center-label">Done</div>
+            </div>
+          </div>
+          <div class="donut-legend">
+            <div class="dl-row"><div class="dl-swatch" style="background: #0F4C53;"></div><div class="dl-label">Cleanliness</div><div class="dl-val">16</div></div>
+            <div class="dl-row"><div class="dl-swatch" style="background: #FBBF24;"></div><div class="dl-label">Toilet</div><div class="dl-val">11</div></div>
+            <div class="dl-row"><div class="dl-swatch" style="background: #16A34A;"></div><div class="dl-label">Bedding</div><div class="dl-val">7</div></div>
+            <div class="dl-row"><div class="dl-swatch" style="background: #A8A598;"></div><div class="dl-label">Other</div><div class="dl-val">4</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-tiles">
+
+        <div class="kpi-tile">
+          <div class="kpi-tile-head">
+            <div class="kpi-tile-label">Avg response</div>
+            <div class="kpi-tile-icon teal">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7V12L15 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+          <div class="kpi-tile-val">12<span class="unit">m</span></div>
+          <div class="kpi-tile-delta good">↓ 3m faster</div>
+          <div class="kpi-tile-bar"><div class="kpi-tile-fill teal" style="width: 60%;"></div></div>
+          <div class="kpi-tile-foot">Target under 20m</div>
+        </div>
+
+        <div class="kpi-tile">
+          <div class="kpi-tile-head">
+            <div class="kpi-tile-label">Photo proof</div>
+            <div class="kpi-tile-icon amber">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="13" r="3.5" stroke="currentColor" stroke-width="1.8"/><path d="M8 6L9.5 4H14.5L16 6" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+          <div class="kpi-tile-val">92<span class="unit">%</span></div>
+          <div class="kpi-tile-delta warn">↓ 3% below target</div>
+          <div class="kpi-tile-bar"><div class="kpi-tile-fill amber" style="width: 92%;"></div></div>
+          <div class="kpi-tile-foot">Target 95%+</div>
+        </div>
+
+        <div class="kpi-tile">
+          <div class="kpi-tile-head">
+            <div class="kpi-tile-label">Escalated</div>
+            <div class="kpi-tile-icon green">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M7 17L17 7M17 7H9M17 7V15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+          <div class="kpi-tile-val">2</div>
+          <div class="kpi-tile-delta neutral">to engineering</div>
+          <div class="kpi-tile-bar"><div class="kpi-tile-fill green" style="width: 22%;"></div></div>
+          <div class="kpi-tile-foot">Normal range</div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+</div>
+
+  </div>
+</div>
+
+</body>
+</html>
